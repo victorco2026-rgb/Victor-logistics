@@ -15,17 +15,7 @@ interface ContactPayload {
   consent: boolean;
 }
 
-// ── Transport (created once, reused across requests) ───────────────────────
-
-const transporter = nodemailer.createTransport({
-  host: "smtp-mail.outlook.com",
-  port: 587,
-  secure: false, // true for port 465, false for other ports
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS, // Microsoft/Outlook App Password
-  },
-});
+// Transporter will be created dynamically inside the POST handler
 
 // ── Helper: build HTML email body ──────────────────────────────────────────
 
@@ -130,6 +120,19 @@ export async function POST(req: NextRequest) {
     } catch (dbError) {
       console.error("[MongoDB Error]:", dbError);
     }
+
+    const transporter = nodemailer.createTransport({
+      host: "mail.victorexpressline.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false
+      }
+    });
 
     await transporter.sendMail({
       from: `"Victor & Co. Website" <${process.env.EMAIL_USER}>`,
