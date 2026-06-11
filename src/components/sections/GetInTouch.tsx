@@ -12,11 +12,32 @@ export default function GetInTouch() {
     setLoading(true);
 
     const form = e.target;
-    // Simulate API call for premium UX feel
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setSuccess("Thank you! We will contact you shortly.");
-    form.reset();
-    setLoading(false);
+    const formData = new FormData(form);
+    const data = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      service: formData.get("service"),
+      message: formData.get("message"),
+      consent: formData.get("consent") === "on",
+    };
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) throw new Error("Failed");
+      
+      setSuccess("Thank you! We will contact you shortly.");
+      form.reset();
+    } catch (error) {
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
